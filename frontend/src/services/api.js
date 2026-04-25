@@ -17,6 +17,50 @@ async function fetchAPI(endpoint, options = {}) {
   return response.json();
 }
 
+function uploadWithProgress(file, onProgress) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    const formData = new FormData();
+    formData.append('pdf', file);
+
+    xhr.upload.addEventListener('progress', (event) => {
+      if (event.lengthComputable && onProgress) {
+        const percent = Math.round((event.loaded / event.total) * 100);
+        onProgress(percent);
+      }
+    });
+
+    xhr.addEventListener('load', () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        try {
+          const response = JSON.parse(xhr.responseText);
+          resolve(response);
+        } catch (err) {
+          reject(new Error('响应解析失败'));
+        }
+      } else {
+        try {
+          const error = JSON.parse(xhr.responseText);
+          reject(new Error(error.error || `上传失败 (${xhr.status})`));
+        } catch (err) {
+          reject(new Error(`上传失败 (${xhr.status})`));
+        }
+      }
+    });
+
+    xhr.addEventListener('error', () => {
+      reject(new Error('网络错误'));
+    });
+
+    xhr.addEventListener('abort', () => {
+      reject(new Error('上传被取消'));
+    });
+
+    xhr.open('POST', `${API_BASE}/references/parse`);
+    xhr.send(formData);
+  });
+}
+
 export const api = {
   getReferences: (filters = {}) => {
     const params = new URLSearchParams();
@@ -57,6 +101,10 @@ export const api = {
       method: 'POST',
       body: formData,
     }).then((res) => res.json());
+  },
+
+  parsePDFWithProgress: (file, onProgress) => {
+    return uploadWithProgress(file, onProgress);
   },
 
   formatCitation: (id, style) => fetchAPI(`/format/${style}/${id}`),

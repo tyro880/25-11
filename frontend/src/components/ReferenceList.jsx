@@ -1,4 +1,5 @@
 import React from 'react';
+import '../styles/ReferenceList.css';
 
 const ReferenceItem = ({ reference, isSelected, isChecked, onSelect, onToggleCheck }) => {
   const handleCheckboxClick = (e) => {

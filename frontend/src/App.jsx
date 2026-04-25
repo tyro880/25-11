@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { api } from './services/api';
 import ReferenceList from './components/ReferenceList';
 import DetailPanel from './components/DetailPanel';
@@ -23,6 +23,10 @@ function App() {
   const [stats, setStats] = useState({ totalReferences: 0, totalTags: 0, years: [], tags: [] });
   const [loading, setLoading] = useState(false);
   const [toast, setToast] = useState(null);
+
+  const [citationPanelWidth, setCitationPanelWidth] = useState(400);
+  const [isResizing, setIsResizing] = useState(false);
+  const resizerRef = useRef(null);
 
   const showToast = useCallback((message, type = 'success') => {
     setToast({ message, type });
@@ -60,6 +64,53 @@ function App() {
     loadReferences();
     loadStats();
   }, [loadReferences, loadStats]);
+
+  const handleResizeStart = useCallback((e) => {
+    e.preventDefault();
+    setIsResizing(true);
+  }, []);
+
+  useEffect(() => {
+    const handleResizeMove = (e) => {
+      if (!isResizing) return;
+      
+      const windowWidth = window.innerWidth;
+      const sidebarWidth = 320;
+      const minDetailWidth = 300;
+      const minCitationWidth = 280;
+      const maxCitationWidth = 600;
+      
+      const mouseX = e.clientX;
+      let newWidth = windowWidth - mouseX;
+      
+      newWidth = Math.max(minCitationWidth, Math.min(maxCitationWidth, newWidth));
+      
+      const availableWidth = windowWidth - sidebarWidth - 8;
+      if (newWidth > availableWidth - minDetailWidth) {
+        newWidth = availableWidth - minDetailWidth;
+      }
+      
+      setCitationPanelWidth(newWidth);
+    };
+
+    const handleResizeEnd = () => {
+      setIsResizing(false);
+    };
+
+    if (isResizing) {
+      document.body.style.cursor = 'col-resize';
+      document.addEventListener('mousemove', handleResizeMove);
+      document.addEventListener('mouseup', handleResizeEnd);
+    } else {
+      document.body.style.cursor = '';
+    }
+
+    return () => {
+      document.removeEventListener('mousemove', handleResizeMove);
+      document.removeEventListener('mouseup', handleResizeEnd);
+      document.body.style.cursor = '';
+    };
+  }, [isResizing]);
 
   const handleFilterChange = (field, value) => {
     setFilters((prev) => ({ ...prev, [field]: value }));
@@ -188,11 +239,21 @@ function App() {
             onUpdate={handleUpdate}
             onDelete={handleDelete}
           />
-          <CitationPanel
-            reference={selectedReference}
-            style={citationStyle}
-            onStyleChange={setCitationStyle}
+          
+          <div
+            ref={resizerRef}
+            className={`resizer ${isResizing ? 'active' : ''}`}
+            onMouseDown={handleResizeStart}
+            title="拖动调整宽度"
           />
+          
+          <div style={{ width: citationPanelWidth, flexShrink: 0 }}>
+            <CitationPanel
+              reference={selectedReference}
+              style={citationStyle}
+              onStyleChange={setCitationStyle}
+            />
+          </div>
         </main>
       </div>
 
