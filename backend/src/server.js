@@ -3,8 +3,6 @@ const cors = require('cors');
 const routes = require('./routes');
 const initSampleData = require('./init');
 const net = require('net');
-const fs = require('fs');
-const path = require('path');
 
 const app = express();
 const DEFAULT_PORT = 3001;
@@ -81,7 +79,7 @@ async function startServer() {
   try {
     console.log('🚀 正在初始化参考文献管理系统...\n');
     
-    const requestedPort = parseInt(process.env.PORT) || DEFAULT_PORT;
+    const requestedPort = parseInt(process.argv[2]) || parseInt(process.env.PORT) || DEFAULT_PORT;
     console.log(`🔍 检查端口 ${requestedPort} 是否可用...`);
     
     const PORT = await findAvailablePort(requestedPort);
@@ -96,19 +94,19 @@ async function startServer() {
     initSampleData();
     
     app.listen(PORT, () => {
-      const portFile = path.join(__dirname, '..', '..', '.backend-port');
-      fs.writeFileSync(portFile, PORT.toString(), 'utf8');
-      
       console.log('\n========================================');
       console.log('  ✅ 后端服务启动成功！');
       console.log('========================================');
       console.log(`📍 服务地址: http://localhost:${PORT}`);
       console.log(`📡 API端点: http://localhost:${PORT}/api`);
       console.log(`💊 健康检查: http://localhost:${PORT}/health`);
-      console.log(`📄 端口已写入: .backend-port`);
-      console.log(`\n💡 使用说明:`);
-      console.log(`   - 后端端口: ${PORT}`);
-      console.log(`   - 前端将自动读取此端口`);
+      console.log(`\n� 启动信息:`);
+      console.log(`   - 命令行参数: ${process.argv[2] || '未指定'}`);
+      console.log(`   - 环境变量 PORT: ${process.env.PORT || '未设置'}`);
+      console.log(`   - 实际使用端口: ${PORT}`);
+      console.log(`\n💡 前端配置:`);
+      console.log(`   - 请在前端配置中设置 API 地址为 http://localhost:${PORT}`);
+      console.log(`   - 或在启动前端时设置 VITE_BACKEND_PORT=${PORT}`);
     });
   } catch (error) {
     console.error('❌ 启动失败:', error);

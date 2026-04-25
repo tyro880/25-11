@@ -51,19 +51,28 @@ echo ========================================
 echo   服务启动中，请稍候...
 echo ========================================
 echo.
-echo 后端地址: http://localhost:3001
-echo 前端地址: http://localhost:3000
+echo 后端默认端口: 3001
+echo 前端默认端口: 3000
 echo.
 echo 按 Ctrl+C 停止服务
 echo ========================================
 echo.
 
-start "Backend" cmd /k "cd backend && npm start"
+set BACKEND_PORT=3001
+echo 启动后端服务...
+start "Backend" cmd /k "cd backend && node src/server.js %BACKEND_PORT%"
+
 timeout /t 3 /nobreak >nul
-start "Frontend" cmd /k "cd frontend && npm run dev"
+
+echo 启动前端服务...
+start "Frontend" cmd /k "cd frontend && set VITE_BACKEND_PORT=%BACKEND_PORT% && npm run dev"
 
 echo.
 echo 服务已启动！
-echo 请在浏览器中打开: http://localhost:3000
+echo 后端地址: http://localhost:%BACKEND_PORT%
+echo 前端地址: http://localhost:3000
+echo.
+echo 提示：如果端口被占用，后端会自动切换到可用端口
+echo 请在前端启动后查看控制台显示的实际端口
 echo.
 pause

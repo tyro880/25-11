@@ -56,7 +56,7 @@ function uploadWithProgress(file, onProgress) {
       reject(new Error('上传被取消'));
     });
 
-    xhr.open('POST', `${API_BASE}/references/parse`);
+    xhr.open('POST', `${API_BASE}/upload/parse`);
     xhr.send(formData);
   });
 }
@@ -97,7 +97,7 @@ export const api = {
   parsePDF: (file) => {
     const formData = new FormData();
     formData.append('pdf', file);
-    return fetch(`${API_BASE}/references/parse`, {
+    return fetch(`${API_BASE}/upload/parse`, {
       method: 'POST',
       body: formData,
     }).then((res) => res.json());
